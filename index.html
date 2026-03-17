@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinDash India — Personal Finance Dashboard</title>
+  <meta name="description" content="A modern India-focused personal finance dashboard to track income, expenses, investments, and savings goals. Built for GitHub Pages." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ========== SIDEBAR ========== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <div class="logo-icon">₹</div>
+        <span class="logo-text">FinDash</span>
+      </div>
+      <button class="sidebar-close" id="sidebarClose" aria-label="Close sidebar">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-section="overview">
+        <i data-lucide="layout-dashboard"></i>
+        <span>Overview</span>
+      </a>
+      <a href="#" class="nav-item" data-section="tracker">
+        <i data-lucide="receipt"></i>
+        <span>Transactions</span>
+      </a>
+      <a href="#" class="nav-item" data-section="sip">
+        <i data-lucide="trending-up"></i>
+        <span>SIP Calculator</span>
+      </a>
+      <a href="#" class="nav-item" data-section="goals">
+        <i data-lucide="target"></i>
+        <span>Goals</span>
+      </a>
+      <a href="#" class="nav-item" data-section="market">
+        <i data-lucide="bar-chart-2"></i>
+        <span>Markets</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="theme-toggle-wrap">
+        <i data-lucide="sun"></i>
+        <label class="toggle-switch" aria-label="Toggle dark mode">
+          <input type="checkbox" id="themeToggle" checked />
+          <span class="slider"></span>
+        </label>
+        <i data-lucide="moon"></i>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ========== OVERLAY ========== -->
+  <div class="overlay" id="overlay"></div>
+
+  <!-- ========== MAIN CONTENT ========== -->
+  <main class="main-content">
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" id="hamburger" aria-label="Open sidebar">
+          <i data-lucide="menu"></i>
+        </button>
+        <h1 class="page-title" id="pageTitle">Overview</h1>
+      </div>
+      <div class="topbar-right">
+        <div class="date-chip">
+          <i data-lucide="calendar"></i>
+          <span id="currentDate"></span>
+        </div>
+        <div class="avatar">SA</div>
+      </div>
+    </header>
+
+    <!-- ========== OVERVIEW SECTION ========== -->
+    <section class="section active" id="section-overview">
+
+      <!-- Summary Cards -->
+      <div class="cards-grid">
+        <div class="card card--balance">
+          <div class="card-header">
+            <span class="card-label">Net Balance</span>
+            <div class="card-icon"><i data-lucide="wallet"></i></div>
+          </div>
+          <div class="card-value" id="netBalance">₹0</div>
+          <div class="card-sub" id="balanceSub">Add transactions to get started</div>
+        </div>
+
+        <div class="card card--income">
+          <div class="card-header">
+            <span class="card-label">Total Income</span>
+            <div class="card-icon"><i data-lucide="arrow-down-circle"></i></div>
+          </div>
+          <div class="card-value" id="totalIncome">₹0</div>
+          <div class="card-sub" id="incomeSub">This month</div>
+        </div>
+
+        <div class="card card--expense">
+          <div class="card-header">
+            <span class="card-label">Total Expenses</span>
+            <div class="card-icon"><i data-lucide="arrow-up-circle"></i></div>
+          </div>
+          <div class="card-value" id="totalExpenses">₹0</div>
+          <div class="card-sub" id="expenseSub">This month</div>
+        </div>
+
+        <div class="card card--score">
+          <div class="card-header">
+            <span class="card-label">Budget Health</span>
+            <div class="card-icon"><i data-lucide="activity"></i></div>
+          </div>
+          <div class="health-score-wrap">
+            <div class="health-badge" id="healthBadge">—</div>
+            <div class="card-value health-score" id="healthScore">—</div>
+          </div>
+          <div class="card-sub" id="healthSub">No data yet</div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <h3>Expense Breakdown</h3>
+            <span class="badge-pill">Doughnut</span>
+          </div>
+          <div class="chart-container doughnut-wrap">
+            <canvas id="expenseChart"></canvas>
+            <div class="chart-placeholder" id="expensePlaceholder">
+              <i data-lucide="pie-chart"></i>
+              <p>No expenses yet</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <h3>Monthly Trend</h3>
+            <span class="badge-pill">Last 6 months</span>
+          </div>
+          <div class="chart-container">
+            <canvas id="trendChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Transactions -->
+      <div class="section-card">
+        <div class="section-card-header">
+          <h3>Recent Transactions</h3>
+          <button class="btn btn--ghost btn--sm" onclick="switchSection('tracker')">View All →</button>
+        </div>
+        <div class="transactions-list" id="recentList">
+          <div class="empty-state">
+            <i data-lucide="inbox"></i>
+            <p>No transactions yet. Add your first one!</p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ========== TRACKER SECTION ========== -->
+    <section class="section" id="section-tracker">
+
+      <div class="two-col-layout">
+        <!-- Add Transaction -->
+        <div class="section-card form-card">
+          <div class="section-card-header">
+            <h3>Add Transaction</h3>
+          </div>
+
+          <div class="type-tabs">
+            <button class="type-tab active" id="tabIncome" onclick="setType('income')">
+              <i data-lucide="plus-circle"></i> Income
+            </button>
+            <button class="type-tab" id="tabExpense" onclick="setType('expense')">
+              <i data-lucide="minus-circle"></i> Expense
+            </button>
+          </div>
+
+          <form id="transactionForm" class="form-grid">
+            <div class="form-group">
+              <label for="txDescription">Description</label>
+              <input type="text" id="txDescription" placeholder="e.g. Salary, Grocery Shopping…" required />
+            </div>
+            <div class="form-group">
+              <label for="txAmount">Amount (₹)</label>
+              <input type="number" id="txAmount" placeholder="0.00" min="0.01" step="0.01" required />
+            </div>
+            <div class="form-group">
+              <label for="txCategory">Category</label>
+              <select id="txCategory">
+                <option value="Salary">💼 Salary</option>
+                <option value="Freelance">🖥️ Freelance</option>
+                <option value="Food">🍛 Food</option>
+                <option value="Rent">🏠 Rent</option>
+                <option value="Transport">🚗 Transport</option>
+                <option value="Entertainment">🎬 Entertainment</option>
+                <option value="Savings">🏦 Savings</option>
+                <option value="Investment">📈 Investment</option>
+                <option value="Healthcare">🏥 Healthcare</option>
+                <option value="Shopping">🛍️ Shopping</option>
+                <option value="Other">📦 Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="txDate">Date</label>
+              <input type="date" id="txDate" required />
+            </div>
+            <button type="submit" class="btn btn--primary btn--full">
+              <i data-lucide="plus"></i> Add Transaction
+            </button>
+          </form>
+        </div>
+
+        <!-- Transaction History -->
+        <div class="section-card">
+          <div class="section-card-header">
+            <h3>All Transactions</h3>
+            <div class="filter-row">
+              <select id="filterCategory" onchange="renderTransactions()">
+                <option value="all">All Categories</option>
+                <option value="Salary">Salary</option>
+                <option value="Freelance">Freelance</option>
+                <option value="Food">Food</option>
+                <option value="Rent">Rent</option>
+                <option value="Transport">Transport</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Savings">Savings</option>
+                <option value="Investment">Investment</option>
+                <option value="Healthcare">Healthcare</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="transactions-list" id="allTransactions">
+            <div class="empty-state">
+              <i data-lucide="inbox"></i>
+              <p>No transactions yet</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ========== SIP SECTION ========== -->
+    <section class="section" id="section-sip">
+      <div class="two-col-layout">
+        <!-- SIP Inputs -->
+        <div class="section-card form-card">
+          <div class="section-card-header">
+            <h3>SIP / Investment Calculator</h3>
+          </div>
+          <p class="section-desc">Calculate the future value of your Systematic Investment Plan and visualize growth over time.</p>
+
+          <form id="sipForm" class="form-grid" onsubmit="calculateSIP(event)">
+            <div class="form-group">
+              <label for="sipAmount">Monthly Investment (₹)</label>
+              <input type="number" id="sipAmount" placeholder="5000" min="100" value="5000" required />
+            </div>
+            <div class="form-group">
+              <label for="sipReturn">Expected Annual Return (%)</label>
+              <input type="number" id="sipReturn" placeholder="12" min="1" max="50" step="0.1" value="12" required />
+            </div>
+            <div class="form-group">
+              <label for="sipYears">Investment Duration (Years)</label>
+              <input type="number" id="sipYears" placeholder="10" min="1" max="40" value="10" required />
+            </div>
+            <button type="submit" class="btn btn--primary btn--full">
+              <i data-lucide="calculator"></i> Calculate
+            </button>
+          </form>
+
+          <!-- SIP Results -->
+          <div class="sip-results" id="sipResults">
+            <div class="sip-result-card">
+              <div class="sip-result-label">Total Invested</div>
+              <div class="sip-result-value" id="sipInvested">—</div>
+            </div>
+            <div class="sip-result-card">
+              <div class="sip-result-label">Est. Returns</div>
+              <div class="sip-result-value sip-green" id="sipReturns">—</div>
+            </div>
+            <div class="sip-result-card sip-highlight">
+              <div class="sip-result-label">Final Corpus</div>
+              <div class="sip-result-value" id="sipCorpus">—</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SIP Chart -->
+        <div class="section-card">
+          <div class="section-card-header">
+            <h3>Growth Projection</h3>
+            <span class="badge-pill">Year by Year</span>
+          </div>
+          <div class="chart-container chart-tall">
+            <canvas id="sipChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ========== GOALS SECTION ========== -->
+    <section class="section" id="section-goals">
+
+      <div class="two-col-layout">
+        <!-- Add Goal -->
+        <div class="section-card form-card">
+          <div class="section-card-header">
+            <h3>Add Savings Goal</h3>
+          </div>
+
+          <form id="goalForm" class="form-grid" onsubmit="addGoal(event)">
+            <div class="form-group">
+              <label for="goalName">Goal Name</label>
+              <input type="text" id="goalName" placeholder="e.g. Emergency Fund, Bike, Vacation…" required />
+            </div>
+            <div class="form-group">
+              <label for="goalTarget">Target Amount (₹)</label>
+              <input type="number" id="goalTarget" placeholder="50000" min="1" required />
+            </div>
+            <div class="form-group">
+              <label for="goalSaved">Amount Saved (₹)</label>
+              <input type="number" id="goalSaved" placeholder="0" min="0" value="0" required />
+            </div>
+            <div class="form-group">
+              <label for="goalMonthly">Monthly Contribution (₹)</label>
+              <input type="number" id="goalMonthly" placeholder="5000" min="1" required />
+            </div>
+            <div class="form-group">
+              <label for="goalDeadline">Target Deadline</label>
+              <input type="date" id="goalDeadline" required />
+            </div>
+            <button type="submit" class="btn btn--primary btn--full">
+              <i data-lucide="plus"></i> Add Goal
+            </button>
+          </form>
+        </div>
+
+        <!-- Goals List -->
+        <div class="section-card">
+          <div class="section-card-header">
+            <h3>Your Goals</h3>
+            <span class="badge-pill" id="goalCount">0 Goals</span>
+          </div>
+          <div class="goals-list" id="goalsList">
+            <div class="empty-state">
+              <i data-lucide="target"></i>
+              <p>No goals yet. Set your first savings goal!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ========== MARKET SECTION ========== -->
+    <section class="section" id="section-market">
+
+      <div class="market-header-row">
+        <div>
+          <h2>Live Market Prices</h2>
+          <p class="section-desc">Crypto prices update every 60 seconds. Indian index data is illustrative.</p>
+        </div>
+        <div class="market-controls">
+          <div class="refresh-status" id="refreshStatus">
+            <div class="pulse-dot"></div>
+            <span id="lastRefreshTime">Fetching…</span>
+          </div>
+          <button class="btn btn--ghost btn--sm" onclick="fetchMarketData()" id="refreshBtn">
+            <i data-lucide="refresh-cw"></i> Refresh
+          </button>
+        </div>
+      </div>
+
+      <!-- Market Cards -->
+      <div class="market-grid" id="marketGrid">
+        <!-- Crypto -->
+        <div class="market-card" id="card-btc">
+          <div class="market-card-header">
+            <div class="asset-info">
+              <div class="asset-icon crypto-icon btc-icon">₿</div>
+              <div>
+                <div class="asset-name">Bitcoin</div>
+                <div class="asset-symbol">BTC / INR</div>
+              </div>
+            </div>
+            <div class="asset-tag">Crypto</div>
+          </div>
+          <div class="market-price" id="btcPrice"><span class="skeleton">Loading…</span></div>
+          <div class="market-change" id="btcChange"><span class="skeleton">——</span></div>
+          <div class="market-chart-mini">
+            <canvas id="btcSparkline"></canvas>
+          </div>
+        </div>
+
+        <div class="market-card" id="card-eth">
+          <div class="market-card-header">
+            <div class="asset-info">
+              <div class="asset-icon crypto-icon eth-icon">Ξ</div>
+              <div>
+                <div class="asset-name">Ethereum</div>
+                <div class="asset-symbol">ETH / INR</div>
+              </div>
+            </div>
+            <div class="asset-tag">Crypto</div>
+          </div>
+          <div class="market-price" id="ethPrice"><span class="skeleton">Loading…</span></div>
+          <div class="market-change" id="ethChange"><span class="skeleton">——</span></div>
+          <div class="market-chart-mini">
+            <canvas id="ethSparkline"></canvas>
+          </div>
+        </div>
+
+        <div class="market-card" id="card-nifty">
+          <div class="market-card-header">
+            <div class="asset-info">
+              <div class="asset-icon index-icon nifty-icon">N</div>
+              <div>
+                <div class="asset-name">NIFTY 50</div>
+                <div class="asset-symbol">NSE Index</div>
+              </div>
+            </div>
+            <div class="asset-tag">Index</div>
+          </div>
+          <div class="market-price" id="niftyPrice"><span class="skeleton">Loading…</span></div>
+          <div class="market-change" id="niftyChange"><span class="skeleton">——</span></div>
+          <div class="market-chart-mini">
+            <canvas id="niftySparkline"></canvas>
+          </div>
+        </div>
+
+        <div class="market-card" id="card-sensex">
+          <div class="market-card-header">
+            <div class="asset-info">
+              <div class="asset-icon index-icon sensex-icon">S</div>
+              <div>
+                <div class="asset-name">SENSEX</div>
+                <div class="asset-symbol">BSE Index</div>
+              </div>
+            </div>
+            <div class="asset-tag">Index</div>
+          </div>
+          <div class="market-price" id="sensexPrice"><span class="skeleton">Loading…</span></div>
+          <div class="market-change" id="sensexChange"><span class="skeleton">——</span></div>
+          <div class="market-chart-mini">
+            <canvas id="sensexSparkline"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Market Info Note -->
+      <div class="info-banner">
+        <i data-lucide="info"></i>
+        <p>Crypto prices are fetched live from <strong>CoinGecko API</strong> in INR. NIFTY 50 &amp; SENSEX prices are fetched live from <strong>Yahoo Finance</strong> via the <strong>allorigins.win</strong> CORS proxy. All data refreshes every 60 seconds. If the proxy is unreachable, indicative fallback values are shown.</p>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ========== TOAST ========== -->
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
